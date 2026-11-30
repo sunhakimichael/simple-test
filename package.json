@@ -14,6 +14,7 @@
     "test:sorting": "playwright test tests/ui/product-sorting.spec.ts",
     "test:checkout": "playwright test tests/ui/checkout-form-validation.spec.ts tests/ui/e2e",
     "test:e2e": "playwright test tests/ui/e2e",
+    "test:pdf": "playwright test tests/ui/e2e/order-pdf.spec.ts tests/ui/pdf-parsers.spec.ts",
     "test:api:booking": "playwright test tests/api/booking.spec.ts",
     "test:api:patch": "playwright test tests/api/booking-patch.spec.ts",
     "test:api:search": "playwright test tests/api/booking-search.spec.ts",
@@ -34,6 +35,7 @@
   "devDependencies": {
     "@playwright/test": "1.28.1",
     "@types/node": "^16.18.0",
+    "pdfjs-dist": "2.16.105",
     "typescript": "~5.4.5"
   }
 }

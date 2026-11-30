@@ -1,6 +1,6 @@
 # Page Object Model (POM)
 
-*Terakhir dicocokkan dengan kode: `9a633ea` (2026-11-27)*
+*Terakhir dicocokkan dengan kode: branch `claude/order-pdf-consistency` (2026-11-30)*
 
 Artikel ini menjelaskan bagaimana Page Object Model dipakai di Part A (UI test Sauce Demo).
 
@@ -63,6 +63,8 @@ classDiagram
         +expectActiveSort(option)
         +expectProductsInOrder(expected)
         +expectProductListed(product)
+        +readItem(product)
+        +openProductDetails(product)
         +addToCart(product)
         +removeFromCart(product)
         +expectProductInCart(product)
@@ -70,9 +72,16 @@ classDiagram
         +openCart()
         +logout()
     }
+    class ProductDetailPage {
+        +expectLoaded(productName)
+        +readItem()
+        +addToCart()
+        +backToProducts()
+    }
     class CartPage {
         +expectLoaded()
         +expectContainsExactly(products)
+        +readLines()
         +removeProduct(product)
         +proceedToCheckout()
     }
@@ -87,6 +96,8 @@ classDiagram
     class CheckoutOverviewPage {
         +expectLoaded()
         +expectOrderItems(products)
+        +readLines()
+        +readTotals()
         +expectPaymentInfo(text)
         +expectShippingInfo(text)
         +expectTotals(totals)
@@ -94,11 +105,13 @@ classDiagram
     }
     class CheckoutCompletePage {
         +expectOrderConfirmed(header, body)
+        +downloadOrderPdf()
         +backToProducts()
     }
 
     BasePage <|-- LoginPage
     BasePage <|-- InventoryPage
+    BasePage <|-- ProductDetailPage
     BasePage <|-- CartPage
     BasePage <|-- CheckoutInformationPage
     BasePage <|-- CheckoutOverviewPage
@@ -109,12 +122,14 @@ classDiagram
 |---|---|
 | [`BasePage.ts`](../../pages/BasePage.ts) | Kelas induk (abstrak). Setiap halaman wajib mengisi `urlPattern`, sehingga otomatis punya `expectToBeOnPage()` |
 | [`LoginPage.ts`](../../pages/LoginPage.ts) | Halaman login |
-| [`InventoryPage.ts`](../../pages/InventoryPage.ts) | Daftar produk: sort, tambah ke keranjang, logout |
+| [`InventoryPage.ts`](../../pages/InventoryPage.ts) | Daftar produk: sort, tambah ke keranjang, buka detail produk, logout |
+| [`ProductDetailPage.ts`](../../pages/ProductDetailPage.ts) | Detail satu produk (`inventory-item.html?id=…`) |
 | [`CartPage.ts`](../../pages/CartPage.ts) | Keranjang |
 | [`CheckoutInformationPage.ts`](../../pages/CheckoutInformationPage.ts) | Form First Name, Last Name, Postal Code |
 | [`CheckoutOverviewPage.ts`](../../pages/CheckoutOverviewPage.ts) | Ringkasan pesanan sebelum Finish. `finishOrder()` dijaga guard write, jadi tidak bisa jalan di prod |
-| [`CheckoutCompletePage.ts`](../../pages/CheckoutCompletePage.ts) | Layar "Thank you" |
+| [`CheckoutCompletePage.ts`](../../pages/CheckoutCompletePage.ts) | Layar "Thank you", termasuk download receipt lewat tombol Generate PDF order |
 | [`index.ts`](../../pages/index.ts) | Mengekspor semua kelas di atas dalam satu pintu |
+| [`components/item-details.ts`](../../pages/components/item-details.ts) | Bukan halaman: pembaca nama/deskripsi/harga/qty yang dipakai bersama oleh Inventory, Detail Produk, Cart, dan Overview (lihat [PDF ringkasan pesanan](order-summary-pdf.md)) |
 
 ---
 
@@ -173,6 +188,7 @@ File [`fixtures/pages.fixture.ts`](../../fixtures/pages.fixture.ts) membuat seti
 export const test = base.extend<PageFixtures>({
   loginPage:            async ({ page }, use) => use(new LoginPage(page)),
   inventoryPage:        async ({ page }, use) => use(new InventoryPage(page)),
+  productDetailPage:    async ({ page }, use) => use(new ProductDetailPage(page)),
   cartPage:             async ({ page }, use) => use(new CartPage(page)),
   checkoutInfoPage:     async ({ page }, use) => use(new CheckoutInformationPage(page)),
   checkoutOverviewPage: async ({ page }, use) => use(new CheckoutOverviewPage(page)),

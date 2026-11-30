@@ -1,6 +1,8 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 import { BasePage } from './BasePage';
 import type { Product } from '../test-data/products';
+import type { OrderLine } from '../test-data/order-item';
+import { readOrderLines } from './components/item-details';
 
 export class CartPage extends BasePage {
   protected readonly urlPattern = /\/cart\.html$/;
@@ -32,6 +34,12 @@ export class CartPage extends BasePage {
       await expect(row.getByTestId('inventory-item-price')).toHaveText(`$${product.price.toFixed(2)}`);
       await expect(row.getByTestId('item-quantity')).toHaveText('1');
     }
+  }
+
+  /** Semua baris keranjang (qty, nama, deskripsi, harga), urut sesuai tampilan. */
+  async readLines(): Promise<OrderLine[]> {
+    await this.expectLoaded();
+    return readOrderLines(this.items);
   }
 
   async removeProduct(product: Product): Promise<void> {

@@ -6,11 +6,13 @@ import {
   CheckoutOverviewPage,
   InventoryPage,
   LoginPage,
+  ProductDetailPage,
 } from '../pages';
 
 interface PageFixtures {
   loginPage: LoginPage;
   inventoryPage: InventoryPage;
+  productDetailPage: ProductDetailPage;
   cartPage: CartPage;
   checkoutInfoPage: CheckoutInformationPage;
   checkoutOverviewPage: CheckoutOverviewPage;
@@ -24,6 +26,7 @@ interface PageFixtures {
 export const test = base.extend<PageFixtures>({
   loginPage: async ({ page }, use) => use(new LoginPage(page)),
   inventoryPage: async ({ page }, use) => use(new InventoryPage(page)),
+  productDetailPage: async ({ page }, use) => use(new ProductDetailPage(page)),
   cartPage: async ({ page }, use) => use(new CartPage(page)),
   checkoutInfoPage: async ({ page }, use) => use(new CheckoutInformationPage(page)),
   checkoutOverviewPage: async ({ page }, use) => use(new CheckoutOverviewPage(page)),

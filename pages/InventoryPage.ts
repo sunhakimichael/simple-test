@@ -1,9 +1,8 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 import { BasePage } from './BasePage';
 import type { Product, SortOption } from '../test-data/products';
-
-/** 29.99 -> "$29.99", format harga yang tampil di Sauce Demo. */
-const formatPrice = (price: number): string => `$${price.toFixed(2)}`;
+import { formatPrice, type ItemDetails } from '../test-data/order-item';
+import { readItemDetails } from './components/item-details';
 
 export class InventoryPage extends BasePage {
   protected readonly urlPattern = /\/inventory\.html$/;
@@ -67,7 +66,19 @@ export class InventoryPage extends BasePage {
   async expectProductListed(product: Product): Promise<void> {
     const item = this.itemByName(product.name);
     await expect(item).toHaveCount(1);
-    await expect(item.getByTestId('inventory-item-price')).toHaveText(`$${product.price.toFixed(2)}`);
+    await expect(item.getByTestId('inventory-item-price')).toHaveText(formatPrice(product.price));
+  }
+
+  /** Nama, deskripsi, dan harga produk seperti yang tampil di daftar produk. */
+  async readItem(product: Product): Promise<ItemDetails> {
+    const item = this.itemByName(product.name);
+    await expect(item).toHaveCount(1);
+    return readItemDetails(item);
+  }
+
+  /** Klik nama produk untuk membuka halaman detailnya. */
+  async openProductDetails(product: Product): Promise<void> {
+    await this.itemByName(product.name).getByTestId('inventory-item-name').click();
   }
 
   async addToCart(product: Product): Promise<void> {
