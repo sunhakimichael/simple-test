@@ -1,6 +1,6 @@
 # Page Object Model (POM)
 
-*Terakhir dicocokkan dengan kode: branch `claude/order-pdf-consistency` (2026-11-30)*
+*Terakhir dicocokkan dengan kode: `5ea56c0` (2026-11-30)*
 
 Artikel ini menjelaskan bagaimana Page Object Model dipakai di Part A (UI test Sauce Demo).
 
