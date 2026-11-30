@@ -1,6 +1,6 @@
 # PDF pesanan & konsistensi item
 
-*Terakhir dicocokkan dengan kode: branch `claude/order-pdf-consistency` (2026-11-30)*
+*Terakhir dicocokkan dengan kode: `5ea56c0` (2026-11-30)*
 
 Skenario: beli 2 produk (Backpack + Bike Light) sampai checkout selesai, pastikan detail kedua item
 **selalu sama di setiap halaman**, lalu bandingkan dengan **dua PDF**:
