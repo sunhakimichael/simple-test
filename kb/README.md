@@ -7,6 +7,7 @@ Kumpulan penjelasan *kenapa* dan *bagaimana* repo ini dibangun. README utama men
 | Topik | Artikel | Isi singkat |
 |---|---|---|
 | UI (Part A) | [Page Object Model](ui/page-object-model.md) | Tiga lapisan Spec → Fixture → Page Object, daftar Page Object, contoh alur checkout, cara menambah halaman |
+| UI (Part A) | [PDF pesanan & konsistensi item](ui/order-summary-pdf.md) | Pembelian 2 produk: detail item dicek di setiap halaman, lalu dibandingkan dengan PDF Overview dan PDF receipt dari tombol Generate PDF order |
 
 ## Topik yang dibahas di README utama
 

@@ -38,6 +38,7 @@ Tidak perlu paham Playwright: cukup salin perintah di bawah ke terminal (PowerSh
 | Hanya test **login** | `npm run test:login` |
 | Hanya test **sorting produk** | `npm run test:sorting` |
 | Hanya test **checkout** (validasi form + alur beli) | `npm run test:checkout` |
+| Test **PDF pesanan** (2 produk, konsistensi detail di tiap halaman vs PDF Overview & receipt yang di-download) | `npm run test:pdf` |
 | Hanya test API tertentu | `npm run test:api:booking` · `test:api:patch` · `test:api:search` · `test:api:contract` · `test:api:guard` |
 | **Melihat browser** saat test berjalan | `npm run test:headed` |
 | Menjalankan di **staging** / **prod** | `npm run test:staging` · `npm run test:prod` (butuh kredensial, lihat [Env](#env-devstagingprod--guard-write)) |
@@ -63,7 +64,7 @@ Tiga perintah siap pakai untuk demo. Skenario 1 dan 2 membuka browser dan berjal
 | Perintah | Isi | Jumlah test |
 |---|---|---|
 | `npm run demo:1` | Sorotan UI: login berhasil, user terkunci, sorting *Price (low to high)*, dan E2E login sampai konfirmasi pesanan | 4 |
-| `npm run demo:2` | Seluruh test UI login, sorting produk, dan E2E checkout | 13 |
+| `npm run demo:2` | Seluruh test UI login, sorting produk, dan E2E (checkout + PDF ringkasan pesanan) | 14 |
 | `npm run demo:3` | API: auth dan CRUD booking (tanpa browser) | 8 |
 
 Tips: jalankan `npm run report` setelah demo untuk menampilkan laporan HTML-nya.
@@ -102,6 +103,14 @@ Memakai **Page Object Model**: locator dan assertion halaman ada di `pages/`, sp
 | 4. Tambah 2 produk, cek badge & isi cart, checkout sampai konfirmasi | `tests/ui/e2e/checkout-journey.spec.ts` |
 
 Test tambahan: kredensial salah, username/password kosong, akses `/inventory.html` tanpa login, dan validasi form checkout (`tests/ui/checkout-form-validation.spec.ts`, lihat [Negative test form checkout](#negative-test-form-checkout)).
+
+**Pembelian 2 produk + PDF pesanan** (`tests/ui/e2e/order-pdf.spec.ts`, jalankan dengan `npm run test:pdf`):
+1. Nama, deskripsi, harga, dan qty kedua item dibaca di **Inventory → Detail Produk → Cart → Checkout Overview**. Semuanya harus sama persis dengan Inventory, dan nama/harga juga harus sama dengan katalog.
+2. Halaman Overview disimpan sebagai **PDF**, lalu teks PDF diurai dan dibandingkan dengan Overview: tiap item (qty, nama, deskripsi, harga) dan total (subtotal, pajak, total).
+3. Pesanan diselesaikan dengan **Finish**.
+4. Di halaman Checkout Complete, tombol **Generate PDF order** diklik. File receipt yang di-download (`swag-labs-order-<tanggal>.pdf`) dibaca dan dibandingkan dengan Overview: nama + harga tiap item, total, *Ship To* (nama + kode pos dari form), dan tanggal order (harus sama dengan waktu Finish). Receipt ini memang tidak memuat deskripsi dan qty.
+
+Kedua file PDF dilampirkan di laporan HTML (`npm run report`, buka test tersebut). Detail cara kerjanya ada di [KB: PDF pesanan](kb/ui/order-summary-pdf.md).
 
 **Cara memenuhi syarat teknis:**
 - **Locator user-facing:** `getByTestId` (dikonfigurasi ke atribut `data-test` milik Sauce Demo) dan `getByRole`. Tidak ada XPath atau rantai CSS.
@@ -290,10 +299,17 @@ simple-test/
 │   ├── products.ts           # Produk, jumlah inventory, opsi sort
 │   ├── checkout.ts           # Data customer, teks & pesan error yang diharapkan
 │   ├── order-calculator.ts   # Hitung subtotal, pajak 8%, total
+│   ├── order-item.ts         # Tipe detail item / baris pesanan + format harga
 │   └── booking.ts            # Pembuat data booking unik & pesan API
+├── utils/
+│   ├── pdf.ts                # Halaman -> PDF (juga saat --headed) & ekstrak teks PDF (pdf.js)
+│   ├── order-summary-pdf.ts  # Mengurai PDF Checkout Overview jadi item + total
+│   └── order-receipt-pdf.ts  # Mengurai PDF receipt dari tombol "Generate PDF order"
 ├── tests/
 │   ├── ui/                   # Project "chromium"
 │   │   ├── e2e/checkout-journey.spec.ts
+│   │   ├── e2e/order-pdf.spec.ts       # 2 produk: konsistensi tiap halaman vs PDF Overview & receipt
+│   │   ├── pdf-parsers.spec.ts         # Unit test kedua parser PDF (tanpa browser)
 │   │   ├── login.spec.ts
 │   │   ├── product-sorting.spec.ts
 │   │   └── checkout-form-validation.spec.ts
